@@ -1,0 +1,155 @@
+{
+  "entities": {
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Public brand profile, theme settings, announcement banner, and installer download links managed strictly by the admin.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "brandLogoUrl": { "type": "string", "maxLength": 450000 },
+        "tagline": { "type": "string", "maxLength": 120 },
+        "themePreset": { "type": "string", "enum": ["midnight", "ocean", "royal", "emerald", "crimson", "sunset"] },
+        "bgColorHex": { "type": "string", "maxLength": 7, "pattern": "^(#[0-9A-Fa-f]{6})?$" },
+        "accentColorHex": { "type": "string", "maxLength": 7, "pattern": "^(#[0-9A-Fa-f]{6})?$" },
+        "fontScale": { "type": "string", "enum": ["normal", "large", "xlarge"] },
+        "trialMinutes": { "type": "number" },
+        "announcementEnabled": { "type": "boolean" },
+        "announcementText": { "type": "string", "maxLength": 220 },
+        "maintenanceMode": { "type": "boolean" },
+        "bkashNumber": { "type": "string", "maxLength": 22 },
+        "supportWhatsapp": { "type": "string", "maxLength": 22 },
+        "androidApkUrl": { "type": "string", "maxLength": 500 },
+        "androidTvApkUrl": { "type": "string", "maxLength": 500 },
+        "windowsExeUrl": { "type": "string", "maxLength": 500 },
+        "iosAppUrl": { "type": "string", "maxLength": 500 },
+        "defaultChannelId": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "brandName",
+        "brandLogoUrl",
+        "tagline",
+        "themePreset",
+        "bgColorHex",
+        "accentColorHex",
+        "fontScale",
+        "trialMinutes",
+        "announcementEnabled",
+        "announcementText",
+        "maintenanceMode",
+        "bkashNumber",
+        "supportWhatsapp",
+        "androidApkUrl",
+        "androidTvApkUrl",
+        "windowsExeUrl",
+        "iosAppUrl",
+        "defaultChannelId",
+        "updatedAt"
+      ]
+    },
+    "ChannelOrderConfig": {
+      "title": "ChannelOrderConfig",
+      "description": "Custom ordered list of top TV channel IDs (max 500) managed strictly by the admin.",
+      "type": "object",
+      "properties": {
+        "order": { "type": "array", "description": "Ordered channel ID strings, max 500 items." },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["order", "updatedAt"]
+    },
+    "TrustedDevice": {
+      "title": "TrustedDevice",
+      "description": "Lifetime authorized customer/owner MAC address records stored strictly under admin-only access.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mac": { "type": "string", "minLength": 17, "maxLength": 17, "pattern": "^([0-9A-F]{2}:){5}[0-9A-F]{2}$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "active": { "type": "boolean" },
+        "createdAtMs": { "type": "number" },
+        "lastSeenAtMs": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "mac", "label", "active", "createdAtMs", "lastSeenAtMs", "updatedAt"]
+    },
+    "Subscriber": {
+      "title": "Subscriber",
+      "description": "Private subscriber records (contains phone PII) strictly isolated to admin-only access.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "planId": { "type": "string", "enum": ["1m", "3m", "6m", "1y", "custom"] },
+        "amountPaid": { "type": "number" },
+        "note": { "type": "string", "maxLength": 200 },
+        "active": { "type": "boolean" },
+        "expiresAtMs": { "type": "number" },
+        "createdAtMs": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "phone", "planId", "amountPaid", "note", "active", "expiresAtMs", "createdAtMs", "updatedAt"]
+    },
+    "AdminConfig": {
+      "title": "AdminConfig",
+      "description": "Singleton permanent owner and authorized admin Gmail list (max 10 emails) controlling admin access across sessions and devices.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerEmail": { "type": "string", "minLength": 5, "maxLength": 120, "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" },
+        "adminEmails": { "type": "array", "description": "Lowercase verified Gmail/email strings allowed as permanent admins, max 10 items." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "ownerEmail", "adminEmails", "createdAt", "updatedAt"]
+    },
+    "PaymentRequest": {
+      "title": "PaymentRequest",
+      "description": "Private bKash payment verification records strictly isolated to admin-only access.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "senderNumber": { "type": "string", "maxLength": 22 },
+        "txId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "method": { "type": "string", "enum": ["bKash", "Nagad", "Bank"] },
+        "planId": { "type": "string", "enum": ["1m", "3m", "6m", "1y"] },
+        "days": { "type": "number" },
+        "amountBdt": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAtMs": { "type": "number" },
+        "reviewedAtMs": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "name", "phone", "senderNumber", "txId", "method", "planId", "days", "amountBdt", "status", "createdAtMs", "reviewedAtMs", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/adminConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AdminConfig" },
+      "description": "Stores singleton document 'owner' holding the claimed permanent admin UID and bounded list of authorized admin emails (max 10)."
+    },
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Stores singleton document 'settings' containing public app branding, theme, and installer URLs."
+    },
+    "/channelConfig/{configId}": {
+      "schema": { "$ref": "#/entities/ChannelOrderConfig" },
+      "description": "Stores singleton document 'order' containing the custom top channel ordering (max 500 IDs)."
+    },
+    "/trustedDevices/{deviceId}": {
+      "schema": { "$ref": "#/entities/TrustedDevice" },
+      "description": "Lifetime trusted MAC device records strictly restricted to verified admin."
+    },
+    "/subscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/Subscriber" },
+      "description": "Subscriber PII records strictly restricted to verified admin."
+    },
+    "/paymentRequests/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRequest" },
+      "description": "Payment verification records strictly restricted to verified admin."
+    }
+  }
+}

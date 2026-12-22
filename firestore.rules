@@ -1,0 +1,265 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedGmail() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapOwnerEmail() {
+      return isVerifiedGmail()
+        && (
+          request.auth.token.email.lower() == 'fahim357000@gmail.com'
+          || request.auth.token.email.lower() == 'akramulhassanfahimm@gmail.com'
+        );
+    }
+
+    function ownerConfigPath() {
+      return /databases/$(database)/documents/adminConfig/owner;
+    }
+
+    function isAdmin() {
+      return isVerifiedGmail() && (
+        isBootstrapOwnerEmail()
+        || (
+          exists(ownerConfigPath())
+          && (
+            get(ownerConfigPath()).data.ownerUid == request.auth.uid
+            || request.auth.token.email.lower() in get(ownerConfigPath()).data.adminEmails
+          )
+        )
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isHexColorOrEmpty(val) {
+      return val is string && val.size() <= 7 && val.matches('^(#[0-9A-Fa-f]{6})?$');
+    }
+
+    function isValidEmailStr(val) {
+      return val is string && val.size() >= 5 && val.size() <= 120 && val.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    // --- Entity Validation Blueprints (Anti-Update-Gap) ---
+    function isValidAdminConfig(data) {
+      let allowedKeys = ['ownerUid', 'ownerEmail', 'adminEmails', 'createdAt', 'updatedAt'];
+      return data.keys().hasAll(allowedKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && isValidEmailStr(data.ownerEmail)
+        && data.adminEmails is list && data.adminEmails.size() >= 1 && data.adminEmails.size() <= 10
+        && isValidEmailStr(data.adminEmails[0])
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidAppSettings(data) {
+      let allowedKeys = [
+        'brandName',
+        'brandLogoUrl',
+        'tagline',
+        'themePreset',
+        'bgColorHex',
+        'accentColorHex',
+        'fontScale',
+        'trialMinutes',
+        'announcementEnabled',
+        'announcementText',
+        'maintenanceMode',
+        'bkashNumber',
+        'supportWhatsapp',
+        'androidApkUrl',
+        'androidTvApkUrl',
+        'windowsExeUrl',
+        'iosAppUrl',
+        'defaultChannelId',
+        'updatedAt'
+      ];
+      return data.keys().hasAll(allowedKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 120
+        && data.brandLogoUrl is string && data.brandLogoUrl.size() <= 450000
+        && data.tagline is string && data.tagline.size() <= 120
+        && data.themePreset in ['midnight', 'ocean', 'royal', 'emerald', 'crimson', 'sunset']
+        && isHexColorOrEmpty(data.bgColorHex)
+        && isHexColorOrEmpty(data.accentColorHex)
+        && data.fontScale in ['normal', 'large', 'xlarge']
+        && data.trialMinutes is number && data.trialMinutes >= 1 && data.trialMinutes <= 60
+        && data.announcementEnabled is bool
+        && data.announcementText is string && data.announcementText.size() <= 220
+        && data.maintenanceMode is bool
+        && data.bkashNumber is string && data.bkashNumber.size() <= 22
+        && data.supportWhatsapp is string && data.supportWhatsapp.size() <= 22
+        && data.androidApkUrl is string && data.androidApkUrl.size() <= 500
+        && data.androidTvApkUrl is string && data.androidTvApkUrl.size() <= 500
+        && data.windowsExeUrl is string && data.windowsExeUrl.size() <= 500
+        && data.iosAppUrl is string && data.iosAppUrl.size() <= 500
+        && data.defaultChannelId is string && data.defaultChannelId.size() <= 120
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidChannelOrder(data) {
+      let allowedKeys = ['order', 'updatedAt'];
+      return data.keys().hasAll(allowedKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.order is list && data.order.size() <= 500
+        && (data.order.size() == 0 || (data.order[0] is string && data.order[0].size() <= 120))
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidTrustedDevice(data) {
+      let allowedKeys = ['id', 'mac', 'label', 'active', 'createdAtMs', 'lastSeenAtMs', 'updatedAt'];
+      return data.keys().hasAll(allowedKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && isValidId(data.id)
+        && data.mac is string && data.mac.size() == 17 && data.mac.matches('^([0-9A-F]{2}:){5}[0-9A-F]{2}$')
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 80
+        && data.active is bool
+        && data.createdAtMs is number && data.createdAtMs >= 0
+        && data.lastSeenAtMs is number && data.lastSeenAtMs >= 0
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidSubscriber(data) {
+      let allowedKeys = ['id', 'name', 'phone', 'planId', 'amountPaid', 'note', 'active', 'expiresAtMs', 'createdAtMs', 'updatedAt'];
+      return data.keys().hasAll(allowedKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && isValidId(data.id)
+        && data.name is string && data.name.size() <= 80
+        && data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20
+        && data.planId in ['1m', '3m', '6m', '1y', 'custom']
+        && data.amountPaid is number && data.amountPaid >= 0 && data.amountPaid <= 1000000
+        && data.note is string && data.note.size() <= 200
+        && data.active is bool
+        && data.expiresAtMs is number && data.expiresAtMs >= 0
+        && data.createdAtMs is number && data.createdAtMs >= 0
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidPaymentRequest(data) {
+      let allowedKeys = ['id', 'orderId', 'name', 'phone', 'senderNumber', 'txId', 'method', 'planId', 'days', 'amountBdt', 'status', 'createdAtMs', 'reviewedAtMs', 'updatedAt'];
+      return data.keys().hasAll(allowedKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && isValidId(data.id)
+        && data.orderId is string && data.orderId.size() >= 1 && data.orderId.size() <= 40
+        && data.name is string && data.name.size() <= 80
+        && data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20
+        && data.senderNumber is string && data.senderNumber.size() <= 22
+        && data.txId is string && data.txId.size() >= 1 && data.txId.size() <= 40
+        && data.method in ['bKash', 'Nagad', 'Bank']
+        && data.planId in ['1m', '3m', '6m', '1y']
+        && data.days is number && data.days >= 1 && data.days <= 3650
+        && data.amountBdt is number && data.amountBdt >= 0 && data.amountBdt <= 1000000
+        && data.status in ['pending', 'approved', 'rejected']
+        && data.createdAtMs is number && data.createdAtMs >= 0
+        && data.reviewedAtMs is number && data.reviewedAtMs >= 0
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    // --- Collection Rules ---
+
+    // Singleton permanent admin owner & authorized Gmail list (one-time claim if unclaimed; admin-only reads & updates once claimed)
+    match /adminConfig/{configId} {
+      allow get: if isVerifiedGmail() && isValidId(configId) && configId == 'owner' && (!exists(ownerConfigPath()) || isAdmin());
+      allow list: if false;
+      allow create: if isVerifiedGmail()
+        && isValidId(configId)
+        && configId == 'owner'
+        && !exists(ownerConfigPath())
+        && isValidAdminConfig(incoming())
+        && incoming().createdAt == request.time
+        && incoming().ownerUid == request.auth.uid
+        && incoming().ownerEmail == request.auth.token.email.lower()
+        && incoming().ownerEmail in incoming().adminEmails;
+      allow update: if isAdmin()
+        && isValidId(configId)
+        && configId == 'owner'
+        && isValidAdminConfig(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().ownerEmail in incoming().adminEmails
+        && incoming().diff(existing()).affectedKeys().hasOnly(['ownerUid', 'ownerEmail', 'adminEmails', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Public singleton branding/theme/app settings (get only; admin writes)
+    match /appConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'settings';
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(configId) && configId == 'settings' && isValidAppSettings(incoming());
+      allow update: if isAdmin() && isValidId(configId) && configId == 'settings' && isValidAppSettings(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandName', 'brandLogoUrl', 'tagline', 'themePreset', 'bgColorHex', 'accentColorHex',
+          'fontScale', 'trialMinutes', 'announcementEnabled', 'announcementText', 'maintenanceMode',
+          'bkashNumber', 'supportWhatsapp', 'androidApkUrl', 'androidTvApkUrl', 'windowsExeUrl',
+          'iosAppUrl', 'defaultChannelId', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Public singleton channel order (get only; admin writes)
+    match /channelConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'order';
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(configId) && configId == 'order' && isValidChannelOrder(incoming());
+      allow update: if isAdmin() && isValidId(configId) && configId == 'order' && isValidChannelOrder(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['order', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Admin-only Lifetime Trusted MAC Devices
+    match /trustedDevices/{deviceId} {
+      allow get: if isAdmin() && isValidId(deviceId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(deviceId) && isValidTrustedDevice(incoming()) && incoming().id == deviceId;
+      allow update: if isAdmin() && isValidId(deviceId) && isValidTrustedDevice(incoming())
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['mac', 'label', 'active', 'createdAtMs', 'lastSeenAtMs', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(deviceId);
+    }
+
+    // Admin-only Subscriber Records (PII protected)
+    match /subscribers/{subscriberId} {
+      allow get: if isAdmin() && isValidId(subscriberId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(subscriberId) && isValidSubscriber(incoming()) && incoming().id == subscriberId;
+      allow update: if isAdmin() && isValidId(subscriberId) && isValidSubscriber(incoming())
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'planId', 'amountPaid', 'note', 'active', 'expiresAtMs', 'createdAtMs', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(subscriberId);
+    }
+
+    // Admin-only Payment Request Records (PII protected)
+    match /paymentRequests/{paymentId} {
+      allow get: if isAdmin() && isValidId(paymentId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(paymentId) && isValidPaymentRequest(incoming()) && incoming().id == paymentId;
+      allow update: if isAdmin() && isValidId(paymentId) && isValidPaymentRequest(incoming())
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['orderId', 'name', 'phone', 'senderNumber', 'txId', 'method', 'planId', 'days', 'amountBdt', 'status', 'createdAtMs', 'reviewedAtMs', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(paymentId);
+    }
+  }
+}

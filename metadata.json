@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix SSF SMART LIVE TV",
+  "description": "Free global live TV streaming platform with channels from every country, instant playback, and shareable live channel links.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

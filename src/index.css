@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", "Plus Jakarta Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Outfit", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --app-bg-base: #0d1528;
+  --app-bg-gradient:
+    radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.16), transparent 38%),
+    radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.18), transparent 40%),
+    radial-gradient(circle at 50% 95%, rgba(245, 158, 11, 0.12), transparent 45%),
+    linear-gradient(160deg, #0f1a36 0%, #0d1426 48%, #0a1020 100%);
+  --app-surface: rgba(17, 27, 49, 0.88);
+  --app-surface-strong: rgba(14, 22, 41, 0.94);
+  --app-border: rgba(148, 163, 184, 0.18);
+  --app-accent: #f59e0b;
+  --app-accent-2: #38bdf8;
+}
+
+html[data-theme="ocean"] {
+  --app-bg-base: #071b2b;
+  --app-bg-gradient:
+    radial-gradient(circle at 10% 10%, rgba(14, 165, 233, 0.24), transparent 40%),
+    radial-gradient(circle at 90% 18%, rgba(45, 212, 191, 0.2), transparent 42%),
+    radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.14), transparent 48%),
+    linear-gradient(160deg, #082338 0%, #071b2b 50%, #051320 100%);
+  --app-surface: rgba(9, 34, 54, 0.88);
+  --app-surface-strong: rgba(7, 27, 43, 0.94);
+  --app-accent: #0ea5e9;
+  --app-accent-2: #2dd4bf;
+}
+
+html[data-theme="royal"] {
+  --app-bg-base: #16102d;
+  --app-bg-gradient:
+    radial-gradient(circle at 12% 8%, rgba(192, 132, 252, 0.24), transparent 40%),
+    radial-gradient(circle at 86% 14%, rgba(244, 114, 182, 0.19), transparent 42%),
+    radial-gradient(circle at 50% 92%, rgba(99, 102, 241, 0.18), transparent 46%),
+    linear-gradient(160deg, #211542 0%, #16102d 50%, #0f0a21 100%);
+  --app-surface: rgba(31, 21, 61, 0.88);
+  --app-surface-strong: rgba(22, 15, 45, 0.94);
+  --app-accent: #c084fc;
+  --app-accent-2: #f472b6;
+}
+
+html[data-theme="emerald"] {
+  --app-bg-base: #071f1b;
+  --app-bg-gradient:
+    radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.24), transparent 40%),
+    radial-gradient(circle at 88% 16%, rgba(45, 212, 191, 0.18), transparent 42%),
+    radial-gradient(circle at 50% 95%, rgba(245, 158, 11, 0.12), transparent 45%),
+    linear-gradient(160deg, #0b2e28 0%, #071f1b 52%, #051613 100%);
+  --app-surface: rgba(10, 40, 35, 0.88);
+  --app-surface-strong: rgba(7, 30, 26, 0.94);
+  --app-accent: #10b981;
+  --app-accent-2: #2dd4bf;
+}
+
+html[data-theme="crimson"] {
+  --app-bg-base: #220e17;
+  --app-bg-gradient:
+    radial-gradient(circle at 14% 8%, rgba(244, 63, 94, 0.24), transparent 40%),
+    radial-gradient(circle at 88% 14%, rgba(251, 146, 60, 0.18), transparent 42%),
+    radial-gradient(circle at 50% 92%, rgba(236, 72, 153, 0.15), transparent 46%),
+    linear-gradient(160deg, #321222 0%, #220e17 50%, #16090f 100%);
+  --app-surface: rgba(45, 17, 30, 0.88);
+  --app-surface-strong: rgba(34, 14, 23, 0.94);
+  --app-accent: #fb7185;
+  --app-accent-2: #fb923c;
+}
+
+html[data-theme="sunset"] {
+  --app-bg-base: #22140d;
+  --app-bg-gradient:
+    radial-gradient(circle at 12% 8%, rgba(249, 115, 22, 0.24), transparent 40%),
+    radial-gradient(circle at 88% 16%, rgba(245, 158, 11, 0.2), transparent 42%),
+    radial-gradient(circle at 50% 92%, rgba(244, 63, 94, 0.16), transparent 46%),
+    linear-gradient(160deg, #331c10 0%, #22140d 50%, #160c08 100%);
+  --app-surface: rgba(46, 25, 15, 0.88);
+  --app-surface-strong: rgba(34, 19, 12, 0.94);
+  --app-accent: #f97316;
+  --app-accent-2: #facc15;
+}
+
+html[data-font-scale="normal"] {
+  font-size: 16px;
+}
+
+html[data-font-scale="large"] {
+  font-size: 17px;
+}
+
+html[data-font-scale="xlarge"] {
+  font-size: 18.25px;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--app-bg-base);
+    background-image: var(--app-bg-gradient);
+    color: #f8fafc;
+    min-height: 100%;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+.app-shell-bg {
+  background-color: var(--app-bg-base);
+  background-image: var(--app-bg-gradient);
+}
+
+.app-surface-panel {
+  background: var(--app-surface);
+  border-color: var(--app-border);
+}
+
+.app-surface-header {
+  background: rgba(18, 12, 34, 0.84);
+  border-color: rgba(251, 191, 36, 0.22);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Vibrant broadcast scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(10, 16, 32, 0.7);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #38bdf8, #8b5cf6);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #f59e0b, #ec4899);
+}
