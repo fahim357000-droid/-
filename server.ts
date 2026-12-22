@@ -3715,6 +3715,7 @@ async function createApp() {
         middlewareMode: true,
         hmr: false,
         ws: false,
+        allowedHosts: true,
       },
       appType: 'spa',
     });
